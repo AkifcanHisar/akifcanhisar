@@ -1,0 +1,2070 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Akif Can Hisar — Software Engineer</title>
+<meta name="description" content="Akif Can Hisar — Yazılım Geliştirici & Destek Uzmanı. İstanbul, TR.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #030712;
+  --bg-2: #070e1d;
+  --surface: #0a1526;
+  --surface-hi: #101f38;
+  --cyan: #00f0ff;
+  --cyan-dim: rgba(0,240,255,0.15);
+  --pink: #ff2d95;
+  --pink-dim: rgba(255,45,149,0.15);
+  --text: #e2e8f0;
+  --text-dim: #94a3b8;
+  --text-mute: #475569;
+  --border: rgba(0,240,255,0.12);
+  --border-hi: rgba(0,240,255,0.35);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Chakra Petch', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  cursor: none;
+  line-height: 1.6;
+}
+
+@media (max-width: 1024px) { body { cursor: auto; } }
+
+::selection { background: var(--cyan); color: var(--bg); }
+
+/* ============ BOOT ============ */
+#boot {
+  position: fixed; inset: 0; z-index: 10000;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+#boot.done { opacity: 0; visibility: hidden; pointer-events: none; }
+
+.boot-logo {
+  font-family: 'Syncopate', sans-serif;
+  font-size: 1.4rem; font-weight: 700;
+  color: var(--cyan); letter-spacing: 8px;
+  margin-bottom: 2rem;
+  text-shadow: 0 0 20px rgba(0,240,255,0.6);
+}
+
+.boot-bar {
+  width: 280px; height: 2px;
+  background: rgba(255,255,255,0.08);
+  overflow: hidden;
+}
+.boot-fill {
+  height: 100%; width: 0;
+  background: linear-gradient(90deg, var(--cyan), var(--pink));
+  animation: bootLoad 1.5s ease forwards;
+}
+@keyframes bootLoad { to { width: 100%; } }
+
+.boot-log {
+  font-size: 0.7rem; color: var(--text-mute);
+  margin-top: 1.5rem; letter-spacing: 1px;
+  height: 1rem;
+}
+
+/* ============ CURSOR ============ */
+.cursor-dot, .cursor-ring {
+  position: fixed; top: 0; left: 0;
+  pointer-events: none; z-index: 9999;
+  mix-blend-mode: difference;
+}
+.cursor-dot {
+  width: 6px; height: 6px;
+  background: var(--cyan); border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.cursor-ring {
+  width: 36px; height: 36px;
+  border: 1px solid var(--cyan);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.2s, height 0.2s, border-color 0.2s;
+}
+.cursor-ring.hover {
+  width: 56px; height: 56px;
+  border-color: var(--pink);
+}
+
+/* ============ PARTICLE CANVAS ============ */
+#particles {
+  position: fixed; inset: 0;
+  z-index: 0; opacity: 0.5;
+}
+
+/* ============ GRID BG ============ */
+.grid-bg {
+  position: fixed; inset: 0; z-index: 0;
+  background-image:
+    linear-gradient(rgba(0,240,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,240,255,0.025) 1px, transparent 1px);
+  background-size: 80px 80px;
+  pointer-events: none;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 85%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 85%);
+}
+
+/* ============ HUD ============ */
+.hud {
+  position: fixed; z-index: 50;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem; color: var(--text-mute);
+  letter-spacing: 2px; text-transform: uppercase;
+  pointer-events: none;
+}
+.hud-tl { top: 1.5rem; left: 1.5rem; }
+.hud-tr { top: 1.5rem; right: 1.5rem; text-align: right; }
+.hud-bl { bottom: 1.5rem; left: 1.5rem; }
+.hud-br { bottom: 1.5rem; right: 1.5rem; text-align: right; }
+
+.hud div { margin: 0.15rem 0; }
+.hud .hi { color: var(--cyan); }
+.hud .pink { color: var(--pink); }
+
+@media (max-width: 768px) {
+  .hud-tl, .hud-tr, .hud-bl, .hud-br { display: none; }
+}
+
+/* ============ NAV ============ */
+nav {
+  position: fixed; top: 0; left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  margin-top: 1.2rem;
+  display: flex; align-items: center;
+  gap: 0;
+  background: rgba(10,21,38,0.7);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border);
+  padding: 0.4rem;
+  border-radius: 4px;
+}
+
+.nav-item {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  padding: 0.6rem 1.1rem;
+  color: var(--text-dim);
+  text-decoration: none;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  transition: all 0.2s;
+  cursor: none;
+  border-radius: 2px;
+}
+.nav-item:hover { color: var(--cyan); background: var(--cyan-dim); }
+.nav-item.active { color: var(--cyan); background: var(--cyan-dim); }
+
+.nav-sep {
+  width: 1px; height: 20px;
+  background: var(--border);
+  margin: 0 0.3rem;
+}
+
+.lang-group { display: flex; gap: 2px; }
+.lang-btn {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  padding: 0.6rem 0.7rem;
+  background: transparent;
+  border: 0;
+  color: var(--text-mute);
+  letter-spacing: 1px;
+  cursor: none;
+  transition: all 0.2s;
+  border-radius: 2px;
+}
+.lang-btn:hover { color: var(--text); }
+.lang-btn.active { color: var(--pink); background: var(--pink-dim); }
+
+@media (max-width: 800px) {
+  nav { margin-top: 0.8rem; flex-wrap: wrap; max-width: 95%; }
+  .nav-item { padding: 0.45rem 0.65rem; font-size: 0.58rem; letter-spacing: 1px; }
+  .lang-btn { padding: 0.45rem 0.5rem; font-size: 0.58rem; }
+  .nav-sep { display: none; }
+}
+
+/* ============ SECTIONS ============ */
+section { position: relative; z-index: 2; }
+.container { max-width: 1200px; margin: 0 auto; padding: 0 3rem; }
+@media (max-width: 768px) { .container { padding: 0 1.5rem; } }
+
+.section-header {
+  display: flex; align-items: baseline;
+  gap: 1.5rem; margin-bottom: 4rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.section-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--pink);
+  letter-spacing: 2px;
+}
+.section-title {
+  font-family: 'Syncopate', sans-serif;
+  font-size: clamp(1.4rem, 3vw, 2.2rem);
+  font-weight: 700;
+  letter-spacing: 4px;
+  color: var(--text);
+  text-transform: uppercase;
+}
+.section-meta {
+  margin-left: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--text-mute);
+  letter-spacing: 1px;
+}
+
+/* ============ HERO ============ */
+.hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center; padding: 8rem 2rem 6rem;
+  position: relative;
+}
+
+.hero-frame {
+  position: absolute; inset: 6rem 3rem;
+  border: 1px solid var(--border);
+  pointer-events: none;
+}
+.hero-frame::before,
+.hero-frame::after {
+  content: ''; position: absolute;
+  width: 20px; height: 20px;
+  border: 2px solid var(--cyan);
+}
+.hero-frame::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+.hero-frame::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+
+.hero-corner-tr, .hero-corner-bl {
+  position: absolute; width: 20px; height: 20px;
+  border: 2px solid var(--pink);
+}
+.hero-corner-tr { top: -1px; right: -1px; border-left: 0; border-bottom: 0; }
+.hero-corner-bl { bottom: -1px; left: -1px; border-right: 0; border-top: 0; }
+
+.hero-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem; letter-spacing: 4px;
+  color: var(--cyan); text-transform: uppercase;
+  margin-bottom: 2rem;
+  opacity: 0; animation: fadeUp 1s ease 2.2s forwards;
+  display: flex; align-items: center; gap: 0.6rem;
+}
+.hero-tag::before {
+  content: ''; width: 8px; height: 8px;
+  background: var(--cyan); border-radius: 50%;
+  box-shadow: 0 0 10px var(--cyan);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.hero-name {
+  font-family: 'Syncopate', sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.5rem, 9vw, 7.5rem);
+  line-height: 0.95;
+  letter-spacing: -1px;
+  text-transform: uppercase;
+  margin: 1rem 0 2rem;
+}
+
+.hero-name .word {
+  display: inline-block;
+  overflow: hidden;
+}
+.hero-name .word span {
+  display: inline-block;
+  transform: translateY(110%);
+  animation: rise 1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.hero-name .word:nth-child(1) span { animation-delay: 2.4s; }
+.hero-name .word:nth-child(2) span { animation-delay: 2.55s; color: transparent; -webkit-text-stroke: 1.5px var(--cyan); }
+.hero-name .word:nth-child(3) span { animation-delay: 2.7s;
+  background: linear-gradient(135deg, var(--cyan) 0%, var(--pink) 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+@keyframes rise { to { transform: translateY(0); } }
+
+.hero-typed {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(0.9rem, 1.6vw, 1.2rem);
+  color: var(--text-dim);
+  letter-spacing: 2px;
+  min-height: 1.5em;
+  opacity: 0; animation: fadeUp 0.8s ease 3.2s forwards;
+}
+.hero-typed .cursor-blink {
+  display: inline-block; width: 10px; height: 1.2em;
+  background: var(--cyan); vertical-align: text-bottom;
+  animation: blink 0.8s infinite;
+  margin-left: 4px;
+}
+@keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+
+.hero-cta {
+  display: flex; gap: 1rem; justify-content: center;
+  margin-top: 3rem; flex-wrap: wrap;
+  opacity: 0; animation: fadeUp 0.8s ease 3.6s forwards;
+}
+
+.btn {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  padding: 1rem 2.2rem;
+  background: transparent;
+  color: var(--cyan);
+  border: 1px solid var(--cyan);
+  text-decoration: none;
+  cursor: none;
+  position: relative;
+  overflow: hidden;
+  transition: color 0.3s;
+  display: inline-flex; align-items: center; gap: 0.7rem;
+}
+.btn::before {
+  content: ''; position: absolute; inset: 0;
+  background: var(--cyan);
+  transform: translateX(-101%);
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: -1;
+}
+.btn:hover::before { transform: translateX(0); }
+.btn:hover { color: var(--bg); }
+.btn::after {
+  content: '→';
+  transition: transform 0.3s;
+}
+.btn:hover::after { transform: translateX(4px); }
+
+.btn-alt { border-color: var(--pink); color: var(--pink); }
+.btn-alt::before { background: var(--pink); }
+.btn-alt:hover { color: var(--bg); }
+
+.scroll-ind {
+  position: absolute; bottom: 2rem; left: 50%;
+  transform: translateX(-50%);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem; color: var(--text-mute);
+  letter-spacing: 2px; text-transform: uppercase;
+  opacity: 0; animation: fadeUp 1s ease 4s forwards;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 0.7rem;
+}
+.scroll-line {
+  width: 1px; height: 40px;
+  background: linear-gradient(to bottom, transparent, var(--cyan));
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+@keyframes scrollPulse {
+  0%, 100% { transform: scaleY(0.4); opacity: 0.4; transform-origin: top; }
+  50% { transform: scaleY(1); opacity: 1; transform-origin: top; }
+}
+
+/* ============ ABOUT ============ */
+#about { padding: 8rem 0 6rem; }
+
+.about-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 5rem;
+  align-items: start;
+}
+@media (max-width: 900px) { .about-grid { grid-template-columns: 1fr; gap: 3rem; } }
+
+.about-text {
+  font-size: 1.05rem;
+  font-weight: 300;
+  color: var(--text-dim);
+  line-height: 1.9;
+}
+.about-text p { margin-bottom: 1.5rem; }
+.about-text .hi { color: var(--cyan); font-weight: 500; }
+.about-text .lead {
+  font-size: 1.3rem;
+  color: var(--text);
+  font-weight: 400;
+  line-height: 1.6;
+  margin-bottom: 2rem;
+  padding-left: 1.5rem;
+  border-left: 2px solid var(--pink);
+}
+
+.data-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 1.8rem;
+  position: relative;
+  font-family: 'JetBrains Mono', monospace;
+}
+.data-panel::before {
+  content: 'SYS_DATA.log';
+  position: absolute; top: -10px; left: 1rem;
+  background: var(--bg);
+  padding: 0 0.6rem;
+  font-size: 0.65rem;
+  color: var(--cyan);
+  letter-spacing: 2px;
+}
+
+.data-row {
+  display: flex; justify-content: space-between;
+  padding: 0.7rem 0;
+  border-bottom: 1px dashed rgba(0,240,255,0.1);
+  font-size: 0.75rem;
+}
+.data-row:last-child { border: 0; }
+.data-key { color: var(--text-mute); letter-spacing: 1px; }
+.data-val { color: var(--text); letter-spacing: 1px; }
+.data-val.green { color: #7dd3c0; }
+.data-val.pink { color: var(--pink); }
+
+/* ============ EXPERIENCE TIMELINE ============ */
+#experience { padding: 6rem 0; }
+
+.timeline {
+  position: relative;
+  padding-left: 3rem;
+}
+.timeline::before {
+  content: ''; position: absolute;
+  left: 0.5rem; top: 0; bottom: 0;
+  width: 1px;
+  background: linear-gradient(to bottom, var(--cyan), var(--pink), transparent);
+}
+
+.tl-item {
+  position: relative;
+  padding: 2rem 0 3rem;
+  opacity: 0;
+  transform: translateX(20px);
+  transition: opacity 0.6s, transform 0.6s;
+}
+.tl-item.visible { opacity: 1; transform: translateX(0); }
+
+.tl-item::before {
+  content: ''; position: absolute;
+  left: -3rem; top: 2.5rem;
+  width: 13px; height: 13px;
+  background: var(--bg);
+  border: 2px solid var(--cyan);
+  border-radius: 50%;
+  box-shadow: 0 0 12px var(--cyan);
+}
+
+.tl-date {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--pink);
+  letter-spacing: 2px;
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+}
+.tl-role {
+  font-family: 'Syncopate', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 0.3rem;
+}
+.tl-company {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  color: var(--cyan);
+  margin-bottom: 0.8rem;
+  letter-spacing: 1px;
+}
+.tl-desc {
+  color: var(--text-dim);
+  font-size: 0.95rem;
+  font-weight: 300;
+  max-width: 560px;
+  line-height: 1.7;
+}
+
+/* ============ SKILLS (new, no percentages) ============ */
+#skills { padding: 6rem 0; }
+
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.skill {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 1.6rem 1.5rem;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s, transform 0.3s, background 0.3s;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+.skill:hover {
+  border-color: var(--border-hi);
+  transform: translateY(-2px);
+  background: var(--surface-hi);
+}
+.skill::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; width: 3px; height: 100%;
+  background: var(--cyan);
+  transform: scaleY(0.3);
+  transform-origin: center;
+  transition: transform 0.3s;
+}
+.skill:hover::before { transform: scaleY(1); background: linear-gradient(to bottom, var(--cyan), var(--pink)); }
+
+.skill-head {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.skill-idx {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--pink);
+  letter-spacing: 1px;
+}
+
+.skill-name {
+  font-family: 'Syncopate', sans-serif;
+  font-size: 0.95rem;
+  color: var(--text);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.skill-desc {
+  font-size: 0.82rem;
+  color: var(--text-dim);
+  line-height: 1.55;
+  font-weight: 300;
+}
+
+.skill-tags {
+  display: flex; flex-wrap: wrap; gap: 0.4rem;
+  margin-top: auto;
+}
+.skill-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--cyan);
+  background: var(--cyan-dim);
+  padding: 0.2rem 0.55rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* ============ PROJECTS ============ */
+#projects { padding: 6rem 0; }
+
+.proj-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 1.5rem;
+}
+
+.proj {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transition: border-color 0.3s, box-shadow 0.3s;
+  min-height: 280px;
+  display: flex; flex-direction: column;
+}
+.proj:hover {
+  border-color: var(--border-hi);
+  box-shadow: 0 20px 60px rgba(0,240,255,0.08);
+}
+.proj::after {
+  content: ''; position: absolute;
+  bottom: 0; right: 0;
+  width: 80px; height: 80px;
+  background:
+    linear-gradient(135deg, transparent 50%, var(--cyan-dim) 50%);
+  transition: opacity 0.3s;
+  opacity: 0.5;
+}
+.proj:hover::after { opacity: 1; }
+
+.proj-num {
+  font-family: 'Syncopate', sans-serif;
+  font-size: 4rem;
+  font-weight: 700;
+  color: rgba(0,240,255,0.06);
+  position: absolute;
+  top: 1rem; right: 1.5rem;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.proj-cat {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--pink);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.proj-cat::before {
+  content: ''; width: 20px; height: 1px;
+  background: var(--pink);
+}
+
+.proj-title {
+  font-family: 'Syncopate', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  line-height: 1.3;
+  margin-bottom: 1rem;
+}
+
+.proj-desc {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  line-height: 1.7;
+  font-weight: 300;
+  margin-bottom: auto;
+  padding-bottom: 1.5rem;
+}
+
+.proj-tech {
+  display: flex; flex-wrap: wrap; gap: 0.4rem;
+  padding-top: 1rem;
+  border-top: 1px dashed rgba(0,240,255,0.1);
+}
+.proj-tech span {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--cyan);
+  background: var(--cyan-dim);
+  padding: 0.2rem 0.6rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* ============ BLOG (modest) ============ */
+#blog { padding: 6rem 0; }
+
+.blog-list {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.blog-entry {
+  display: grid;
+  grid-template-columns: 120px 1fr auto;
+  gap: 2rem;
+  padding: 1.8rem 0;
+  border-bottom: 1px solid var(--border);
+  align-items: start;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.3s;
+  position: relative;
+}
+.blog-entry::before {
+  content: '';
+  position: absolute;
+  left: -1rem; top: 50%;
+  width: 4px; height: 4px;
+  background: var(--cyan);
+  border-radius: 50%;
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity 0.3s;
+}
+.blog-entry:hover { border-color: var(--border-hi); }
+.blog-entry:hover::before { opacity: 1; }
+.blog-entry:hover .blog-title { color: var(--cyan); }
+.blog-entry:hover .blog-arrow { transform: translateX(4px); color: var(--cyan); }
+
+.blog-date {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--text-mute);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding-top: 0.3rem;
+}
+
+.blog-content {
+  min-width: 0;
+}
+
+.blog-title {
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 0.4rem;
+  line-height: 1.35;
+  transition: color 0.3s;
+}
+
+.blog-excerpt {
+  color: var(--text-dim);
+  font-size: 0.88rem;
+  font-weight: 300;
+  line-height: 1.6;
+  margin-bottom: 0.6rem;
+}
+
+.blog-tags {
+  display: flex; gap: 0.5rem; flex-wrap: wrap;
+}
+.blog-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--text-mute);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.blog-tag::before { content: '#'; color: var(--pink); margin-right: 2px; }
+
+.blog-arrow {
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--text-mute);
+  font-size: 1rem;
+  padding-top: 0.3rem;
+  transition: transform 0.3s, color 0.3s;
+}
+
+.blog-soon {
+  text-align: center;
+  margin-top: 2.5rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--text-mute);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+@media (max-width: 640px) {
+  .blog-entry { grid-template-columns: 1fr; gap: 0.6rem; padding: 1.4rem 0; }
+  .blog-arrow { display: none; }
+  .blog-date { padding-top: 0; }
+}
+
+/* ============ TERMINAL ============ */
+#terminal { padding: 6rem 0; }
+
+.term {
+  background: #000;
+  border: 1px solid var(--border);
+  font-family: 'JetBrains Mono', monospace;
+  max-width: 860px;
+  margin: 0 auto;
+  box-shadow: 0 0 60px rgba(0,240,255,0.08);
+}
+
+.term-bar {
+  background: var(--surface);
+  padding: 0.7rem 1rem;
+  display: flex; align-items: center; gap: 0.7rem;
+  border-bottom: 1px solid var(--border);
+}
+.term-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+}
+.term-dot.red { background: #ff5555; }
+.term-dot.yellow { background: #f1c40f; }
+.term-dot.green { background: #2ecc71; }
+.term-title {
+  margin-left: auto; font-size: 0.7rem;
+  color: var(--text-mute); letter-spacing: 1px;
+}
+
+.term-body {
+  padding: 1.5rem;
+  min-height: 320px;
+  max-height: 420px;
+  overflow-y: auto;
+  font-size: 0.85rem;
+  color: #d9dce4;
+  line-height: 1.6;
+}
+.term-body::-webkit-scrollbar { width: 6px; }
+.term-body::-webkit-scrollbar-thumb { background: var(--cyan-dim); }
+
+.term-line { margin-bottom: 0.3rem; word-break: break-word; }
+.term-line.cmd { color: var(--cyan); }
+.term-line.info { color: var(--text); }
+.term-line.muted { color: var(--text-mute); }
+.term-line.pink { color: var(--pink); }
+.term-line.warn { color: #f1c40f; }
+.term-prompt {
+  display: flex; align-items: center; gap: 0.5rem;
+  margin-top: 0.8rem;
+}
+.term-prefix { color: var(--pink); flex-shrink: 0; }
+.term-input {
+  background: transparent; border: 0; outline: 0;
+  color: var(--text); flex: 1;
+  font-family: inherit; font-size: inherit;
+  caret-color: var(--cyan);
+}
+
+.term-hint {
+  text-align: center; margin-top: 1rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem; color: var(--text-mute);
+  letter-spacing: 1px;
+}
+.term-hint kbd {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 0.1rem 0.4rem;
+  color: var(--cyan);
+  font-family: inherit;
+  font-size: 0.65rem;
+  margin: 0 2px;
+}
+
+/* ============ CONTACT ============ */
+#contact {
+  padding: 8rem 0;
+  text-align: center;
+  position: relative;
+}
+
+.contact-pretitle {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  color: var(--pink);
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+}
+
+.contact-title {
+  font-family: 'Syncopate', sans-serif;
+  font-size: clamp(2.4rem, 7vw, 5.5rem);
+  font-weight: 700;
+  letter-spacing: -1px;
+  line-height: 0.95;
+  text-transform: uppercase;
+  margin-bottom: 2rem;
+}
+.contact-title .dim { color: transparent; -webkit-text-stroke: 1.5px var(--text-dim); }
+.contact-title .hi {
+  background: linear-gradient(135deg, var(--cyan), var(--pink));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.contact-sub {
+  color: var(--text-dim);
+  font-size: 1.1rem;
+  font-weight: 300;
+  max-width: 520px;
+  margin: 0 auto 3rem;
+  letter-spacing: 1px;
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.contact-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 1.5rem;
+  text-decoration: none;
+  color: var(--text);
+  transition: all 0.3s;
+  text-align: left;
+  position: relative;
+  overflow: hidden;
+  cursor: none;
+}
+.contact-card:hover {
+  border-color: var(--cyan);
+  transform: translateY(-3px);
+}
+.contact-card::after {
+  content: '→';
+  position: absolute;
+  top: 1.5rem; right: 1.5rem;
+  color: var(--cyan);
+  font-size: 1rem;
+  transition: transform 0.3s;
+}
+.contact-card:hover::after { transform: translate(4px, -4px); }
+
+.cc-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--text-mute);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+.cc-value {
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--text);
+  word-break: break-all;
+}
+
+/* ============ FOOTER ============ */
+footer {
+  position: relative; z-index: 2;
+  border-top: 1px solid var(--border);
+  padding: 3rem;
+  margin-top: 4rem;
+}
+.footer-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--text-mute);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.footer-logo {
+  font-family: 'Syncopate', sans-serif;
+  font-size: 0.9rem;
+  color: var(--cyan);
+  letter-spacing: 6px;
+}
+
+.footer-status {
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.footer-status::before {
+  content: ''; width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #2ecc71;
+  box-shadow: 0 0 8px #2ecc71;
+  animation: pulse 2s infinite;
+}
+
+/* ============ ANIMATIONS ============ */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* scrollbar */
+::-webkit-scrollbar { width: 6px; background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--cyan-dim); }
+::-webkit-scrollbar-thumb:hover { background: var(--cyan); }
+</style>
+</head>
+<body>
+
+<!-- BOOT -->
+<div id="boot">
+  <div class="boot-logo">ACH.SYS</div>
+  <div class="boot-bar"><div class="boot-fill"></div></div>
+  <div class="boot-log" id="bootLog">BOOT SEQUENCE INITIATED...</div>
+</div>
+
+<!-- CURSOR -->
+<div class="cursor-dot"></div>
+<div class="cursor-ring"></div>
+
+<!-- PARTICLES -->
+<canvas id="particles"></canvas>
+<div class="grid-bg"></div>
+
+<!-- HUD -->
+<div class="hud hud-tl">
+  <div class="hi">[ SYS.ACH ]</div>
+  <div>LAT 41.0082°N</div>
+  <div>LNG 28.9784°E</div>
+  <div data-i18n="hud_loc">İSTANBUL / TR</div>
+</div>
+<div class="hud hud-tr">
+  <div class="pink" data-i18n="hud_online">● ONLINE</div>
+  <div id="hudClock">00:00:00</div>
+  <div id="hudDate">—</div>
+</div>
+<div class="hud hud-bl">
+  <div>v3.0.0 / STABLE</div>
+  <div class="hi" data-i18n="hud_term">PRESS [T] FOR TERMINAL</div>
+</div>
+<div class="hud hud-br">
+  <div>BUILD #2026.04</div>
+  <div data-i18n="hud_link">NEURAL_LINK: ACTIVE</div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#home" class="nav-item active" data-i18n="nav_home">00 / Home</a>
+  <a href="#about" class="nav-item" data-i18n="nav_bio">01 / Bio</a>
+  <a href="#experience" class="nav-item" data-i18n="nav_log">02 / Log</a>
+  <a href="#skills" class="nav-item" data-i18n="nav_stack">03 / Stack</a>
+  <a href="#projects" class="nav-item" data-i18n="nav_work">04 / Work</a>
+  <a href="#blog" class="nav-item" data-i18n="nav_blog">05 / Blog</a>
+  <a href="#contact" class="nav-item" data-i18n="nav_link">06 / Link</a>
+  <div class="nav-sep"></div>
+  <div class="lang-group">
+    <button class="lang-btn active" data-lang="tr">TR</button>
+    <button class="lang-btn" data-lang="en">EN</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-frame">
+    <div class="hero-corner-tr"></div>
+    <div class="hero-corner-bl"></div>
+  </div>
+  <div class="hero-tag" data-i18n="hero_tag">// YAZILIM GELİŞTİRİCİ & DESTEK UZMANI</div>
+  <h1 class="hero-name">
+    <span class="word"><span>AKIF</span></span>
+    <span class="word"><span>CAN</span></span>
+    <span class="word"><span>HISAR</span></span>
+  </h1>
+  <p class="hero-typed">
+    <span id="typed"></span><span class="cursor-blink"></span>
+  </p>
+  <div class="hero-cta">
+    <a href="#projects" class="btn" data-i18n="hero_btn1">Projeleri İncele</a>
+    <a href="#contact" class="btn btn-alt" data-i18n="hero_btn2">Bağlantı Kur</a>
+  </div>
+  <div class="scroll-ind">
+    <div data-i18n="scroll">AŞAĞI KAYDIR</div>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-num">01 //</span>
+      <h2 class="section-title" data-i18n="about_title">Biyografi</h2>
+      <span class="section-meta">SYS_ABOUT.dat</span>
+    </div>
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <p class="lead" data-i18n="about_lead">Backend mühendisliği ve yazılım desteği sınırında çalışan, sistemleri konuşturmayı seven bir geliştiriciyim.</p>
+        <p data-i18n-html="about_p1"><span class="hi">~3 yıllık endüstri tecrübem</span> boyunca lojistikten entegrasyona, veritabanı mühendisliğinden sistem otomasyonuna kadar uçtan uca sorumluluklar üstlendim. TLS Lojistik ve AGE'de hem kod yazdım hem de sahadaki gerçek sorunları çözdüm.</p>
+        <p data-i18n-html="about_p2">Şu anda <span class="hi">Kapadokya Üniversitesi Bilgisayar Programcılığı</span> bölümünde eğitimime devam ederek teorik temelimi pratiğe döktüğüm birikimle harmanlıyorum. Kendi kendine öğrenmeye ve yapmadan anlamaya inanıyorum.</p>
+      </div>
+      <div class="data-panel reveal">
+        <div class="data-row"><span class="data-key" data-i18n="d_name">NAME</span><span class="data-val">Akif Can Hisar</span></div>
+        <div class="data-row"><span class="data-key" data-i18n="d_role">ROLE</span><span class="data-val" data-i18n="d_role_v">Software Dev & Support</span></div>
+        <div class="data-row"><span class="data-key" data-i18n="d_loc">LOCATION</span><span class="data-val" data-i18n="d_loc_v">İstanbul, TR</span></div>
+        <div class="data-row"><span class="data-key" data-i18n="d_exp">EXPERIENCE</span><span class="data-val pink" data-i18n="d_exp_v">3+ YEARS</span></div>
+        <div class="data-row"><span class="data-key" data-i18n="d_edu">EDUCATION</span><span class="data-val" data-i18n="d_edu_v">Kapadokya Üni.</span></div>
+        <div class="data-row"><span class="data-key" data-i18n="d_stack">CORE STACK</span><span class="data-val green">.NET / SQL</span></div>
+        <div class="data-row"><span class="data-key" data-i18n="d_lang">LANGUAGES</span><span class="data-val">TR / EN</span></div>
+        <div class="data-row"><span class="data-key" data-i18n="d_status">STATUS</span><span class="data-val green" data-i18n="d_status_v">● AVAILABLE</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-num">02 //</span>
+      <h2 class="section-title" data-i18n="exp_title">Kronoloji</h2>
+      <span class="section-meta">SYS_LOG.history</span>
+    </div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-date" data-i18n="exp1_date">Günümüz</div>
+        <div class="tl-role" data-i18n="exp1_role">Bilgisayar Programcılığı Öğrencisi</div>
+        <div class="tl-company">Kapadokya Üniversitesi</div>
+        <div class="tl-desc" data-i18n="exp1_desc">Yazılım mühendisliği temellerini akademik düzlemde derinleştiriyor, ileri programlama kavramları ve veri yapıları üzerine çalışıyorum.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date" data-i18n="exp2_date">Geçmiş</div>
+        <div class="tl-role" data-i18n="exp2_role">Yazılım Destek & Geliştirme</div>
+        <div class="tl-company">AGE / TLS Lojistik</div>
+        <div class="tl-desc" data-i18n="exp2_desc">Lojistik ve kurumsal yazılım alanında backend geliştirme, veritabanı raporlama, web servis entegrasyonu ve son kullanıcı destek süreçlerinde sorumluluk üstlendim. Barkod takip sistemleri ve ERP entegrasyonları üzerinde çalıştım.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date" data-i18n="exp3_date">Başlangıç</div>
+        <div class="tl-role" data-i18n="exp3_role">Self-Taught Developer</div>
+        <div class="tl-company">Independent</div>
+        <div class="tl-desc" data-i18n="exp3_desc">.NET ekosistemi, C# ve SQL ile geliştirme yolculuğuma kendi kendime başladım. Üç yılı aşkın sürede küçük ölçekli araçlardan kurumsal sistemlere uzanan bir pratik edindim.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS (reordered, no percentages) -->
+<section id="skills">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-num">03 //</span>
+      <h2 class="section-title" data-i18n="skl_title">Stack</h2>
+      <span class="section-meta">SKL_MATRIX.cfg</span>
+    </div>
+    <div class="skills-grid">
+
+      <div class="skill reveal">
+        <div class="skill-head">
+          <span class="skill-idx">01</span>
+          <div class="skill-name">Databases</div>
+        </div>
+        <p class="skill-desc" data-i18n="skl1_desc">İlişkisel ve NoSQL sistemlerde sorgu tasarımı, indeksleme ve hiyerarşik veri modelleri üzerine deneyim.</p>
+        <div class="skill-tags">
+          <span class="skill-tag">SQL Server</span>
+          <span class="skill-tag">Oracle</span>
+          <span class="skill-tag">MongoDB</span>
+          <span class="skill-tag">T-SQL</span>
+        </div>
+      </div>
+
+      <div class="skill reveal">
+        <div class="skill-head">
+          <span class="skill-idx">02</span>
+          <div class="skill-name">SOAP</div>
+        </div>
+        <p class="skill-desc" data-i18n="skl2_desc">Kurumsal entegrasyonlarda WSDL tabanlı servis tasarımı ve tüketimi, XML payload işleme.</p>
+        <div class="skill-tags">
+          <span class="skill-tag">WSDL</span>
+          <span class="skill-tag">Web Services</span>
+          <span class="skill-tag">XML</span>
+        </div>
+      </div>
+
+      <div class="skill reveal">
+        <div class="skill-head">
+          <span class="skill-idx">03</span>
+          <div class="skill-name">REST</div>
+        </div>
+        <p class="skill-desc" data-i18n="skl3_desc">RESTful API tasarımı, HTTP standartlarına uygun uç noktalar ve idempotent çağrı akışları.</p>
+        <div class="skill-tags">
+          <span class="skill-tag">HTTP</span>
+          <span class="skill-tag">Web APIs</span>
+          <span class="skill-tag">JSON</span>
+        </div>
+      </div>
+
+      <div class="skill reveal">
+        <div class="skill-head">
+          <span class="skill-idx">04</span>
+          <div class="skill-name">XML / JSON</div>
+        </div>
+        <p class="skill-desc" data-i18n="skl4_desc">Veri serileştirme, şema doğrulama ve formatlar arası dönüşüm. Entegrasyon katmanının dili.</p>
+        <div class="skill-tags">
+          <span class="skill-tag">Parsing</span>
+          <span class="skill-tag">Serialization</span>
+          <span class="skill-tag">Schemas</span>
+        </div>
+      </div>
+
+      <div class="skill reveal">
+        <div class="skill-head">
+          <span class="skill-idx">05</span>
+          <div class="skill-name">.NET / C#</div>
+        </div>
+        <p class="skill-desc" data-i18n="skl5_desc">.NET Core üzerinde backend servis geliştirme, Entity Framework ile ORM ve ASP.NET uygulama mimarisi.</p>
+        <div class="skill-tags">
+          <span class="skill-tag">.NET Core</span>
+          <span class="skill-tag">ASP.NET</span>
+          <span class="skill-tag">EF</span>
+        </div>
+      </div>
+
+      <div class="skill reveal">
+        <div class="skill-head">
+          <span class="skill-idx">06</span>
+          <div class="skill-name">Python</div>
+        </div>
+        <p class="skill-desc" data-i18n="skl6_desc">Otomasyon scriptleri, veri işleme ve küçük ölçekli araçlar. Hızlı iterasyonun pratik silahı.</p>
+        <div class="skill-tags">
+          <span class="skill-tag">Scripts</span>
+          <span class="skill-tag">Automation</span>
+          <span class="skill-tag">Data Tools</span>
+        </div>
+      </div>
+
+      <div class="skill reveal">
+        <div class="skill-head">
+          <span class="skill-idx">07</span>
+          <div class="skill-name">System Ops</div>
+        </div>
+        <p class="skill-desc" data-i18n="skl7_desc">PowerShell ve Bash ile sistem düzeyi görevler, Git ile sürüm kontrolü ve geliştirici iş akışları.</p>
+        <div class="skill-tags">
+          <span class="skill-tag">PowerShell</span>
+          <span class="skill-tag">Bash</span>
+          <span class="skill-tag">Git</span>
+        </div>
+      </div>
+
+      <div class="skill reveal">
+        <div class="skill-head">
+          <span class="skill-idx">08</span>
+          <div class="skill-name" data-i18n="skl8_name">Problem Solving</div>
+        </div>
+        <p class="skill-desc" data-i18n="skl8_desc">Hata ayıklama, kök neden analizi ve destek süreçleri. Yazılımın görünmez ama en kritik parçası.</p>
+        <div class="skill-tags">
+          <span class="skill-tag">Debug</span>
+          <span class="skill-tag">Analysis</span>
+          <span class="skill-tag">Support</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-num">04 //</span>
+      <h2 class="section-title" data-i18n="prj_title">Arşiv</h2>
+      <span class="section-meta">PRJ_ARCHIVE.idx</span>
+    </div>
+    <div class="proj-grid">
+      <div class="proj reveal" data-tilt>
+        <div class="proj-num">01</div>
+        <div class="proj-cat" data-i18n="prj1_cat">LOJISTIK · SQL</div>
+        <div class="proj-title" data-i18n="prj1_title">Barkod Takip Sistemi</div>
+        <div class="proj-desc" data-i18n="prj1_desc">Kendi kendini referans eden hiyerarşik veritabanı yapısı üzerinde çalışan, Palet → Kutu → Ürün zincirini takip eden raporlama motoru. İş emirleri ile derin JOIN'ler, seri numaralarıyla zaman serisi analizleri.</div>
+        <div class="proj-tech">
+          <span>SQL Server</span>
+          <span>C#</span>
+          <span>.NET Core</span>
+        </div>
+      </div>
+      <div class="proj reveal" data-tilt>
+        <div class="proj-num">02</div>
+        <div class="proj-cat" data-i18n="prj2_cat">ENTEGRASYON · API</div>
+        <div class="proj-title" data-i18n="prj2_title">Servis Entegrasyon Katmanı</div>
+        <div class="proj-desc" data-i18n="prj2_desc">SOAP ve REST mimarilerini bir arada barındıran çok katmanlı entegrasyon altyapısı. Kurumsal sistemler arasında veri köprüsü kuran, idempotent ve dirençli servis çağrıları.</div>
+        <div class="proj-tech">
+          <span>SOAP</span>
+          <span>REST</span>
+          <span>XML/JSON</span>
+        </div>
+      </div>
+      <div class="proj reveal" data-tilt>
+        <div class="proj-num">03</div>
+        <div class="proj-cat" data-i18n="prj3_cat">OTOMASYON · SCRIPT</div>
+        <div class="proj-title" data-i18n="prj3_title">Sistem Otomasyon Aracı</div>
+        <div class="proj-desc" data-i18n="prj3_desc">PowerShell ve Python tabanlı, yerel Türkçe locale tuzaklarını atlayan dosya ve konfigürasyon işleme zinciri. Tekrar eden görevleri otonom hale getiren pratik scriptler.</div>
+        <div class="proj-tech">
+          <span>PowerShell</span>
+          <span>Python</span>
+          <span>Bash</span>
+        </div>
+      </div>
+      <div class="proj reveal" data-tilt>
+        <div class="proj-num">04</div>
+        <div class="proj-cat" data-i18n="prj4_cat">VERİTABANI · RAPOR</div>
+        <div class="proj-title" data-i18n="prj4_title">Hiyerarşik Raporlama</div>
+        <div class="proj-desc" data-i18n="prj4_desc">Recursive CTE'ler ile derin veri ağaçlarından anlamlı raporlar üreten SQL şablonları. Operasyon ekiplerinin günlük işleyişine doğrudan akan iç araçlar.</div>
+        <div class="proj-tech">
+          <span>T-SQL</span>
+          <span>CTE</span>
+          <span>Reporting</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BLOG (modest) -->
+<section id="blog">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-num">05 //</span>
+      <h2 class="section-title" data-i18n="blog_title">Günlük</h2>
+      <span class="section-meta">JOURNAL.log</span>
+    </div>
+    <div class="blog-list">
+
+      <a href="#" class="blog-entry reveal">
+        <div class="blog-date">15 MAR 2026</div>
+        <div class="blog-content">
+          <div class="blog-title" data-i18n="blog1_title">Recursive CTE ile Hiyerarşik SQL Sorguları</div>
+          <p class="blog-excerpt" data-i18n="blog1_exc">Self-referencing tablolarla çalışırken öğrendiklerim: barkod takip sistemi özelinde derin hiyerarşileri nasıl sorgularız, performansı nasıl korumaya çalışırız.</p>
+          <div class="blog-tags">
+            <span class="blog-tag">sql</span>
+            <span class="blog-tag">cte</span>
+            <span class="blog-tag">database</span>
+          </div>
+        </div>
+        <div class="blog-arrow">→</div>
+      </a>
+
+      <a href="#" class="blog-entry reveal">
+        <div class="blog-date">08 MAR 2026</div>
+        <div class="blog-content">
+          <div class="blog-title" data-i18n="blog2_title">SOAP Entegrasyonunda Karşılaştığım 3 Basit Tuzak</div>
+          <p class="blog-excerpt" data-i18n="blog2_exc">Namespace karmaşası, zamanaşımı ayarları ve XML serileştirme hataları — kurumsal servislerde sık karşılaşılan ama kolay gözden kaçan ayrıntılar üzerine kısa notlar.</p>
+          <div class="blog-tags">
+            <span class="blog-tag">soap</span>
+            <span class="blog-tag">integration</span>
+            <span class="blog-tag">dotnet</span>
+          </div>
+        </div>
+        <div class="blog-arrow">→</div>
+      </a>
+
+      <a href="#" class="blog-entry reveal">
+        <div class="blog-date">22 ŞUB 2026</div>
+        <div class="blog-content">
+          <div class="blog-title" data-i18n="blog3_title">Türkçe Locale ve Batch Script'ler: Görünmez Tuzak</div>
+          <p class="blog-excerpt" data-i18n="blog3_exc">Tarih formatının bir scripti nasıl sessizce bozabileceğine dair küçük bir hikâye. Windows, locale ve günlük bir küçük araç üzerinden.</p>
+          <div class="blog-tags">
+            <span class="blog-tag">powershell</span>
+            <span class="blog-tag">windows</span>
+            <span class="blog-tag">locale</span>
+          </div>
+        </div>
+        <div class="blog-arrow">→</div>
+      </a>
+
+    </div>
+    <p class="blog-soon" data-i18n="blog_soon">// Yakında daha fazla yazı gelecek</p>
+  </div>
+</section>
+
+<!-- TERMINAL -->
+<section id="terminal">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-num">06 //</span>
+      <h2 class="section-title" data-i18n="term_title">Konsol</h2>
+      <span class="section-meta">interactive.sh</span>
+    </div>
+    <div class="term reveal">
+      <div class="term-bar">
+        <div class="term-dot red"></div>
+        <div class="term-dot yellow"></div>
+        <div class="term-dot green"></div>
+        <div class="term-title">guest@ach.sys — /home/visitor</div>
+      </div>
+      <div class="term-body" id="termBody">
+        <div class="term-line muted">ACH.SYS terminal v3.0.0 (2026.04.18)</div>
+        <div class="term-line muted" data-i18n="term_welcome">Hoş geldin. Yardım için <span style="color:var(--cyan)">help</span> yaz.</div>
+        <div class="term-line">&nbsp;</div>
+      </div>
+      <div class="term-hint">
+        <span data-i18n="term_try">Dene:</span> <kbd>help</kbd> <kbd>whoami</kbd> <kbd>skills</kbd> <kbd>blog</kbd> <kbd>contact</kbd> <kbd>matrix</kbd>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="container">
+    <div class="contact-pretitle reveal" data-i18n="contact_pre">// YENİ BAĞLANTI KURULUYOR</div>
+    <h2 class="contact-title reveal">
+      <span class="dim" data-i18n="contact_t1">Hadi</span><br>
+      <span class="hi" data-i18n="contact_t2">Konuşalım.</span>
+    </h2>
+    <p class="contact-sub reveal" data-i18n="contact_sub">Yeni bir projen, bir iş birliği fikrin ya da sadece bir merhaban mı var? Sinyal gönder.</p>
+    <div class="contact-grid">
+      <a href="mailto:akiifcaann@gmail.com" class="contact-card reveal">
+        <div class="cc-label" data-i18n="cc_email">E-POSTA</div>
+        <div class="cc-value">akiifcaann@gmail.com</div>
+      </a>
+      <a href="https://www.linkedin.com/in/akif-can-hisar-71801919b/" target="_blank" rel="noopener" class="contact-card reveal">
+        <div class="cc-label">LINKEDIN</div>
+        <div class="cc-value">/in/akif-can-hisar</div>
+      </a>
+      <a href="https://github.com/AkifcanHisar" target="_blank" rel="noopener" class="contact-card reveal">
+        <div class="cc-label">GITHUB</div>
+        <div class="cc-value">@AkifcanHisar</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">ACH.SYS</div>
+    <div class="footer-status" data-i18n="foot_status">SYSTEM OPERATIONAL</div>
+    <div data-i18n="foot_copy">© 2026 AKIF CAN HISAR / ISTANBUL</div>
+  </div>
+</footer>
+
+<script>
+/* ============ I18N ============ */
+const I18N = {
+  tr: {
+    nav_home: '00 / Home', nav_bio: '01 / Bio', nav_log: '02 / Log',
+    nav_stack: '03 / Stack', nav_work: '04 / Work', nav_blog: '05 / Blog', nav_link: '06 / Link',
+    hud_loc: 'İSTANBUL / TR', hud_online: '● ÇEVRİMİÇİ', hud_term: 'TERMİNAL İÇİN [T]', hud_link: 'NEURAL_LINK: AKTİF',
+    hero_tag: '// YAZILIM GELİŞTİRİCİ & DESTEK UZMANI',
+    hero_btn1: 'Projeleri İncele', hero_btn2: 'Bağlantı Kur',
+    scroll: 'AŞAĞI KAYDIR',
+    about_title: 'Biyografi',
+    about_lead: 'Backend mühendisliği ve yazılım desteği sınırında çalışan, sistemleri konuşturmayı seven bir geliştiriciyim.',
+    about_p1: '<span class="hi">~3 yıllık endüstri tecrübem</span> boyunca lojistikten entegrasyona, veritabanı mühendisliğinden sistem otomasyonuna kadar uçtan uca sorumluluklar üstlendim. TLS Lojistik ve AGE\'de hem kod yazdım hem de sahadaki gerçek sorunları çözdüm.',
+    about_p2: 'Şu anda <span class="hi">Kapadokya Üniversitesi Bilgisayar Programcılığı</span> bölümünde eğitimime devam ederek teorik temelimi pratiğe döktüğüm birikimle harmanlıyorum. Kendi kendine öğrenmeye ve yapmadan anlamaya inanıyorum.',
+    d_name: 'İSİM', d_role: 'ROL', d_loc: 'KONUM', d_exp: 'TECRÜBE',
+    d_edu: 'EĞİTİM', d_stack: 'ANA STACK', d_lang: 'DİLLER', d_status: 'DURUM',
+    d_role_v: 'Yazılım Gel. & Destek', d_loc_v: 'İstanbul, TR',
+    d_exp_v: '3+ YIL', d_edu_v: 'Kapadokya Üni.', d_status_v: '● MÜSAİT',
+    exp_title: 'Kronoloji',
+    exp1_date: 'Günümüz', exp1_role: 'Bilgisayar Programcılığı Öğrencisi',
+    exp1_desc: 'Yazılım mühendisliği temellerini akademik düzlemde derinleştiriyor, ileri programlama kavramları ve veri yapıları üzerine çalışıyorum.',
+    exp2_date: 'Geçmiş', exp2_role: 'Yazılım Destek & Geliştirme',
+    exp2_desc: 'Lojistik ve kurumsal yazılım alanında backend geliştirme, veritabanı raporlama, web servis entegrasyonu ve son kullanıcı destek süreçlerinde sorumluluk üstlendim. Barkod takip sistemleri ve ERP entegrasyonları üzerinde çalıştım.',
+    exp3_date: 'Başlangıç', exp3_role: 'Self-Taught Developer',
+    exp3_desc: '.NET ekosistemi, C# ve SQL ile geliştirme yolculuğuma kendi kendime başladım. Üç yılı aşkın sürede küçük ölçekli araçlardan kurumsal sistemlere uzanan bir pratik edindim.',
+    skl_title: 'Stack',
+    skl1_desc: 'İlişkisel ve NoSQL sistemlerde sorgu tasarımı, indeksleme ve hiyerarşik veri modelleri üzerine deneyim.',
+    skl2_desc: 'Kurumsal entegrasyonlarda WSDL tabanlı servis tasarımı ve tüketimi, XML payload işleme.',
+    skl3_desc: 'RESTful API tasarımı, HTTP standartlarına uygun uç noktalar ve idempotent çağrı akışları.',
+    skl4_desc: 'Veri serileştirme, şema doğrulama ve formatlar arası dönüşüm. Entegrasyon katmanının dili.',
+    skl5_desc: '.NET Core üzerinde backend servis geliştirme, Entity Framework ile ORM ve ASP.NET uygulama mimarisi.',
+    skl6_desc: 'Otomasyon scriptleri, veri işleme ve küçük ölçekli araçlar. Hızlı iterasyonun pratik silahı.',
+    skl7_desc: 'PowerShell ve Bash ile sistem düzeyi görevler, Git ile sürüm kontrolü ve geliştirici iş akışları.',
+    skl8_name: 'Problem Çözme',
+    skl8_desc: 'Hata ayıklama, kök neden analizi ve destek süreçleri. Yazılımın görünmez ama en kritik parçası.',
+    prj_title: 'Arşiv',
+    prj1_cat: 'LOJİSTİK · SQL', prj1_title: 'Barkod Takip Sistemi',
+    prj1_desc: 'Kendi kendini referans eden hiyerarşik veritabanı yapısı üzerinde çalışan, Palet → Kutu → Ürün zincirini takip eden raporlama motoru. İş emirleri ile derin JOIN\'ler, seri numaralarıyla zaman serisi analizleri.',
+    prj2_cat: 'ENTEGRASYON · API', prj2_title: 'Servis Entegrasyon Katmanı',
+    prj2_desc: 'SOAP ve REST mimarilerini bir arada barındıran çok katmanlı entegrasyon altyapısı. Kurumsal sistemler arasında veri köprüsü kuran, idempotent ve dirençli servis çağrıları.',
+    prj3_cat: 'OTOMASYON · SCRIPT', prj3_title: 'Sistem Otomasyon Aracı',
+    prj3_desc: 'PowerShell ve Python tabanlı, yerel Türkçe locale tuzaklarını atlayan dosya ve konfigürasyon işleme zinciri. Tekrar eden görevleri otonom hale getiren pratik scriptler.',
+    prj4_cat: 'VERİTABANI · RAPOR', prj4_title: 'Hiyerarşik Raporlama',
+    prj4_desc: 'Recursive CTE\'ler ile derin veri ağaçlarından anlamlı raporlar üreten SQL şablonları. Operasyon ekiplerinin günlük işleyişine doğrudan akan iç araçlar.',
+    blog_title: 'Günlük',
+    blog1_title: 'Recursive CTE ile Hiyerarşik SQL Sorguları',
+    blog1_exc: 'Self-referencing tablolarla çalışırken öğrendiklerim: barkod takip sistemi özelinde derin hiyerarşileri nasıl sorgularız, performansı nasıl korumaya çalışırız.',
+    blog2_title: 'SOAP Entegrasyonunda Karşılaştığım 3 Basit Tuzak',
+    blog2_exc: 'Namespace karmaşası, zamanaşımı ayarları ve XML serileştirme hataları — kurumsal servislerde sık karşılaşılan ama kolay gözden kaçan ayrıntılar üzerine kısa notlar.',
+    blog3_title: 'Türkçe Locale ve Batch Script\'ler: Görünmez Tuzak',
+    blog3_exc: 'Tarih formatının bir scripti nasıl sessizce bozabileceğine dair küçük bir hikâye. Windows, locale ve günlük bir küçük araç üzerinden.',
+    blog_soon: '// Yakında daha fazla yazı gelecek',
+    term_title: 'Konsol',
+    term_welcome: 'Hoş geldin. Yardım için <span style="color:var(--cyan)">help</span> yaz.',
+    term_try: 'Dene:',
+    contact_pre: '// YENİ BAĞLANTI KURULUYOR',
+    contact_t1: 'Hadi', contact_t2: 'Konuşalım.',
+    contact_sub: 'Yeni bir projen, bir iş birliği fikrin ya da sadece bir merhaban mı var? Sinyal gönder.',
+    cc_email: 'E-POSTA',
+    foot_status: 'SİSTEM ÇALIŞIYOR',
+    foot_copy: '© 2026 AKIF CAN HISAR / İSTANBUL',
+    typed: ['Backend Developer','Database Engineer','.NET Specialist','Support Expert','Problem Solver']
+  },
+  en: {
+    nav_home: '00 / Home', nav_bio: '01 / Bio', nav_log: '02 / Log',
+    nav_stack: '03 / Stack', nav_work: '04 / Work', nav_blog: '05 / Blog', nav_link: '06 / Link',
+    hud_loc: 'ISTANBUL / TR', hud_online: '● ONLINE', hud_term: 'PRESS [T] FOR TERMINAL', hud_link: 'NEURAL_LINK: ACTIVE',
+    hero_tag: '// SOFTWARE DEVELOPER & SUPPORT SPECIALIST',
+    hero_btn1: 'View Projects', hero_btn2: 'Get In Touch',
+    scroll: 'SCROLL DOWN',
+    about_title: 'Biography',
+    about_lead: 'A developer working on the edge of backend engineering and software support, who enjoys making systems talk.',
+    about_p1: 'Over <span class="hi">~3 years of industry experience</span>, I\'ve taken on end-to-end responsibilities from logistics to integrations, database engineering to system automation. At TLS Logistics and AGE, I both wrote code and solved real problems in the field.',
+    about_p2: 'I\'m currently continuing my education at <span class="hi">Kapadokya University, Computer Programming</span>, blending my theoretical foundation with the hands-on experience I\'ve accumulated. I believe in self-teaching and learning by doing.',
+    d_name: 'NAME', d_role: 'ROLE', d_loc: 'LOCATION', d_exp: 'EXPERIENCE',
+    d_edu: 'EDUCATION', d_stack: 'CORE STACK', d_lang: 'LANGUAGES', d_status: 'STATUS',
+    d_role_v: 'Software Dev & Support', d_loc_v: 'Istanbul, TR',
+    d_exp_v: '3+ YEARS', d_edu_v: 'Kapadokya Univ.', d_status_v: '● AVAILABLE',
+    exp_title: 'Timeline',
+    exp1_date: 'Present', exp1_role: 'Computer Programming Student',
+    exp1_desc: 'Deepening the fundamentals of software engineering at the academic level, studying advanced programming concepts and data structures.',
+    exp2_date: 'Past', exp2_role: 'Software Support & Development',
+    exp2_desc: 'Took on responsibilities in backend development, database reporting, web service integration, and end-user support in logistics and enterprise software. Worked on barcode tracking systems and ERP integrations.',
+    exp3_date: 'Origin', exp3_role: 'Self-Taught Developer',
+    exp3_desc: 'Started my development journey on my own with the .NET ecosystem, C#, and SQL. Over three-plus years, built a practice that spans from small-scale tools to enterprise systems.',
+    skl_title: 'Stack',
+    skl1_desc: 'Experience with query design, indexing, and hierarchical data models across relational and NoSQL systems.',
+    skl2_desc: 'WSDL-based service design and consumption for enterprise integrations, XML payload handling.',
+    skl3_desc: 'RESTful API design, HTTP-compliant endpoints, and idempotent call flows.',
+    skl4_desc: 'Data serialization, schema validation, and format conversion. The language of the integration layer.',
+    skl5_desc: 'Backend service development on .NET Core, ORM with Entity Framework, and ASP.NET application architecture.',
+    skl6_desc: 'Automation scripts, data processing, and small-scale tooling. The practical weapon of fast iteration.',
+    skl7_desc: 'System-level tasks with PowerShell and Bash, version control with Git, developer workflows.',
+    skl8_name: 'Problem Solving',
+    skl8_desc: 'Debugging, root cause analysis, and support processes. The invisible yet most critical part of software.',
+    prj_title: 'Archive',
+    prj1_cat: 'LOGISTICS · SQL', prj1_title: 'Barcode Tracking System',
+    prj1_desc: 'A reporting engine operating on a self-referencing hierarchical database, tracking the Pallet → Box → Item chain. Deep JOINs with work orders, time-series analysis via serial numbers.',
+    prj2_cat: 'INTEGRATION · API', prj2_title: 'Service Integration Layer',
+    prj2_desc: 'A multi-layered integration infrastructure hosting both SOAP and REST architectures. Idempotent and resilient service calls bridging data between enterprise systems.',
+    prj3_cat: 'AUTOMATION · SCRIPT', prj3_title: 'System Automation Tool',
+    prj3_desc: 'A PowerShell and Python-based file and configuration processing chain that bypasses local Turkish locale traps. Practical scripts that automate recurring tasks.',
+    prj4_cat: 'DATABASE · REPORT', prj4_title: 'Hierarchical Reporting',
+    prj4_desc: 'SQL templates that generate meaningful reports from deep data trees using recursive CTEs. Internal tools that flow directly into operations teams\' daily work.',
+    blog_title: 'Journal',
+    blog1_title: 'Hierarchical SQL Queries with Recursive CTEs',
+    blog1_exc: 'What I\'ve learned working with self-referencing tables: how to query deep hierarchies specific to barcode tracking systems, and how to try to preserve performance.',
+    blog2_title: '3 Simple Traps I Hit in SOAP Integration',
+    blog2_exc: 'Namespace confusion, timeout settings, and XML serialization errors — short notes on details often encountered but easily overlooked in enterprise services.',
+    blog3_title: 'Turkish Locale and Batch Scripts: An Invisible Trap',
+    blog3_exc: 'A small story about how date format can silently break a script. Through Windows, locale, and a little daily tool.',
+    blog_soon: '// More posts coming soon',
+    term_title: 'Console',
+    term_welcome: 'Welcome. Type <span style="color:var(--cyan)">help</span> for help.',
+    term_try: 'Try:',
+    contact_pre: '// ESTABLISHING NEW CONNECTION',
+    contact_t1: 'Let\'s', contact_t2: 'Talk.',
+    contact_sub: 'Got a new project, a collaboration idea, or just a hello? Send a signal.',
+    cc_email: 'E-MAIL',
+    foot_status: 'SYSTEM OPERATIONAL',
+    foot_copy: '© 2026 AKIF CAN HISAR / ISTANBUL',
+    typed: ['Backend Developer','Database Engineer','.NET Specialist','Support Expert','Problem Solver']
+  }
+};
+
+let lang = 'tr';
+try {
+  const saved = localStorage.getItem('ach_lang');
+  if (saved === 'en' || saved === 'tr') lang = saved;
+} catch(e) {}
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.dataset.i18n;
+    if (I18N[lang][k] !== undefined) el.textContent = I18N[lang][k];
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => {
+    const k = el.dataset.i18nHtml;
+    if (I18N[lang][k] !== undefined) el.innerHTML = I18N[lang][k];
+  });
+  document.querySelectorAll('.lang-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.lang === lang);
+  });
+}
+
+document.querySelectorAll('.lang-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    lang = btn.dataset.lang;
+    try { localStorage.setItem('ach_lang', lang); } catch(e) {}
+    applyLang();
+  });
+});
+
+applyLang();
+
+/* ============ BOOT SEQUENCE ============ */
+const bootLogs = [
+  'INITIALIZING KERNEL...',
+  'LOADING NEURAL INTERFACE...',
+  'CONNECTING TO ACH.SYS...',
+  'AUTHENTICATION SUCCESS',
+  'WELCOME, VISITOR.'
+];
+let bootIdx = 0;
+const bootEl = document.getElementById('bootLog');
+const bootInterval = setInterval(() => {
+  if (bootIdx < bootLogs.length) bootEl.textContent = bootLogs[bootIdx++];
+  else clearInterval(bootInterval);
+}, 350);
+window.addEventListener('load', () => {
+  setTimeout(() => document.getElementById('boot').classList.add('done'), 1900);
+});
+
+/* ============ CURSOR ============ */
+const dot = document.querySelector('.cursor-dot');
+const ring = document.querySelector('.cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  dot.style.transform = `translate(${mx}px, ${my}px)`;
+});
+function followRing() {
+  rx += (mx - rx) * 0.15;
+  ry += (my - ry) * 0.15;
+  ring.style.transform = `translate(${rx}px, ${ry}px)`;
+  requestAnimationFrame(followRing);
+}
+followRing();
+
+document.querySelectorAll('a, button, .proj, .skill, .contact-card, .blog-entry, .lang-btn').forEach(el => {
+  el.addEventListener('mouseenter', () => ring.classList.add('hover'));
+  el.addEventListener('mouseleave', () => ring.classList.remove('hover'));
+});
+
+/* ============ PARTICLES ============ */
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let particles = [];
+let mouse = { x: -1000, y: -1000 };
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+
+function initParticles() {
+  const count = Math.min(70, Math.floor(window.innerWidth / 20));
+  particles = [];
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: (Math.random() - 0.5) * 0.3,
+      r: Math.random() * 1.5 + 0.5
+    });
+  }
+}
+initParticles();
+
+function drawParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+    if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+    const dx = mouse.x - p.x, dy = mouse.y - p.y;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    if (dist < 120) {
+      p.x -= dx / dist * 0.4;
+      p.y -= dy / dist * 0.4;
+    }
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = '#00f0ff';
+    ctx.fill();
+  });
+
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 130) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(0,240,255,${0.15 * (1 - dist/130)})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+  }
+
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+/* ============ HUD CLOCK ============ */
+function tick() {
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2,'0');
+  const mm = String(now.getMinutes()).padStart(2,'0');
+  const ss = String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('hudClock').textContent = `${hh}:${mm}:${ss}`;
+  const dd = String(now.getDate()).padStart(2,'0');
+  const mo = String(now.getMonth()+1).padStart(2,'0');
+  document.getElementById('hudDate').textContent = `${dd}.${mo}.${now.getFullYear()}`;
+}
+tick();
+setInterval(tick, 1000);
+
+/* ============ TYPED TEXT ============ */
+const typedEl = document.getElementById('typed');
+let pIdx = 0, cIdx = 0, deleting = false;
+
+function type() {
+  const phrases = I18N[lang].typed;
+  const cur = phrases[pIdx % phrases.length];
+  if (!deleting) {
+    typedEl.textContent = cur.slice(0, ++cIdx);
+    if (cIdx === cur.length) { deleting = true; setTimeout(type, 1800); return; }
+  } else {
+    typedEl.textContent = cur.slice(0, --cIdx);
+    if (cIdx === 0) { deleting = false; pIdx = (pIdx + 1) % phrases.length; }
+  }
+  setTimeout(type, deleting ? 40 : 80);
+}
+setTimeout(type, 3800);
+
+/* ============ SMOOTH SCROLL + ACTIVE NAV ============ */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+const navItems = document.querySelectorAll('.nav-item');
+const sections = document.querySelectorAll('section[id]');
+window.addEventListener('scroll', () => {
+  const sy = window.scrollY + 150;
+  sections.forEach(sec => {
+    if (sec.offsetTop <= sy && sec.offsetTop + sec.offsetHeight > sy) {
+      navItems.forEach(n => n.classList.remove('active'));
+      const active = document.querySelector(`.nav-item[href="#${sec.id}"]`);
+      if (active) active.classList.add('active');
+    }
+  });
+});
+
+/* ============ REVEAL + TIMELINE ============ */
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('visible');
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.reveal, .tl-item').forEach(el => io.observe(el));
+
+/* ============ 3D TILT ============ */
+document.querySelectorAll('[data-tilt]').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const rotX = ((y / rect.height) - 0.5) * -8;
+    const rotY = ((x / rect.width) - 0.5) * 8;
+    card.style.transform = `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateZ(0)`;
+  });
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0)';
+  });
+});
+
+/* ============ TERMINAL ============ */
+const termBody = document.getElementById('termBody');
+
+const TERM_STRINGS = {
+  tr: {
+    help_title: 'Mevcut komutlar:',
+    cmd_about: '  about      — hakkımda bilgi',
+    cmd_whoami: '  whoami     — kimliğim',
+    cmd_skills: '  skills     — teknik yetkinlikler',
+    cmd_projects: '  projects   — proje arşivi',
+    cmd_experience: '  experience — iş tecrübesi',
+    cmd_blog: '  blog       — son yazılar',
+    cmd_contact: '  contact    — iletişim',
+    cmd_social: '  social     — sosyal medya',
+    cmd_date: '  date       — sistem tarihi',
+    cmd_lang: '  lang [tr|en] — dili değiştir',
+    cmd_matrix: '  matrix     — ???',
+    cmd_clear: '  clear      — temizle',
+    about_1: 'Akif Can Hisar',
+    about_2: 'İstanbul tabanlı yazılım geliştirici ve destek uzmanı.',
+    about_3: '~3 yıl endüstri tecrübesi. .NET + SQL odaklı.',
+    about_4: 'Kapadokya Üniversitesi Bilgisayar Programcılığı öğrencisi.',
+    skills_title: 'Teknik Yetkinlikler:',
+    projects_title: 'Proje Arşivi:',
+    exp_title: 'İş Geçmişi:',
+    exp_1: '  • Kapadokya Üniv. — Bilgisayar Programcılığı (şu an)',
+    exp_2: '  • AGE / TLS Lojistik — Yazılım Destek & Geliştirme',
+    exp_3: '  • Self-Taught Developer — .NET / SQL (3+ yıl)',
+    blog_title: 'Son Yazılar:',
+    contact_title: 'İletişim:',
+    not_found: (c) => `bash: ${c}: komut bulunamadı. 'help' yaz.`,
+    lang_set: (l) => `Dil değiştirildi: ${l.toUpperCase()}`,
+    lang_err: `Kullanım: lang [tr|en]`
+  },
+  en: {
+    help_title: 'Available commands:',
+    cmd_about: '  about      — about me',
+    cmd_whoami: '  whoami     — my identity',
+    cmd_skills: '  skills     — technical skills',
+    cmd_projects: '  projects   — project archive',
+    cmd_experience: '  experience — work history',
+    cmd_blog: '  blog       — latest posts',
+    cmd_contact: '  contact    — contact info',
+    cmd_social: '  social     — social media',
+    cmd_date: '  date       — system date',
+    cmd_lang: '  lang [tr|en] — switch language',
+    cmd_matrix: '  matrix     — ???',
+    cmd_clear: '  clear      — clear console',
+    about_1: 'Akif Can Hisar',
+    about_2: 'Istanbul-based software developer and support specialist.',
+    about_3: '~3 years of industry experience. .NET + SQL focused.',
+    about_4: 'Computer Programming student at Kapadokya University.',
+    skills_title: 'Technical Skills:',
+    projects_title: 'Project Archive:',
+    exp_title: 'Work History:',
+    exp_1: '  • Kapadokya Univ. — Computer Programming (current)',
+    exp_2: '  • AGE / TLS Logistics — Software Support & Development',
+    exp_3: '  • Self-Taught Developer — .NET / SQL (3+ years)',
+    blog_title: 'Latest Posts:',
+    contact_title: 'Contact:',
+    not_found: (c) => `bash: ${c}: command not found. Type 'help'.`,
+    lang_set: (l) => `Language switched: ${l.toUpperCase()}`,
+    lang_err: `Usage: lang [tr|en]`
+  }
+};
+
+const commands = {
+  help: () => {
+    const t = TERM_STRINGS[lang];
+    return [
+      { type: 'info', text: t.help_title },
+      { type: 'muted', text: t.cmd_about },
+      { type: 'muted', text: t.cmd_whoami },
+      { type: 'muted', text: t.cmd_skills },
+      { type: 'muted', text: t.cmd_projects },
+      { type: 'muted', text: t.cmd_experience },
+      { type: 'muted', text: t.cmd_blog },
+      { type: 'muted', text: t.cmd_contact },
+      { type: 'muted', text: t.cmd_social },
+      { type: 'muted', text: t.cmd_date },
+      { type: 'muted', text: t.cmd_lang },
+      { type: 'muted', text: t.cmd_matrix },
+      { type: 'muted', text: t.cmd_clear }
+    ];
+  },
+  whoami: () => [{ type: 'pink', text: 'akif_can_hisar [software_dev@istanbul.tr]' }],
+  about: () => {
+    const t = TERM_STRINGS[lang];
+    return [
+      { type: 'info', text: t.about_1 },
+      { type: 'muted', text: t.about_2 },
+      { type: 'muted', text: t.about_3 },
+      { type: 'muted', text: t.about_4 }
+    ];
+  },
+  skills: () => {
+    const t = TERM_STRINGS[lang];
+    return [
+      { type: 'info', text: t.skills_title },
+      { type: 'muted', text: '  → Databases (SQL Server / Oracle / MongoDB)' },
+      { type: 'muted', text: '  → SOAP' },
+      { type: 'muted', text: '  → REST' },
+      { type: 'muted', text: '  → XML / JSON' },
+      { type: 'muted', text: '  → .NET / C#' },
+      { type: 'muted', text: '  → Python' },
+      { type: 'muted', text: '  → System Ops (PowerShell / Bash / Git)' }
+    ];
+  },
+  projects: () => {
+    const t = TERM_STRINGS[lang];
+    return [
+      { type: 'info', text: t.projects_title },
+      { type: 'muted', text: '  [01] Barkod Takip Sistemi — SQL + C#' },
+      { type: 'muted', text: '  [02] Servis Entegrasyon Katmanı — SOAP/REST' },
+      { type: 'muted', text: '  [03] Sistem Otomasyon Aracı — PS/Python' },
+      { type: 'muted', text: '  [04] Hiyerarşik Raporlama — T-SQL' }
+    ];
+  },
+  experience: () => {
+    const t = TERM_STRINGS[lang];
+    return [
+      { type: 'info', text: t.exp_title },
+      { type: 'muted', text: t.exp_1 },
+      { type: 'muted', text: t.exp_2 },
+      { type: 'muted', text: t.exp_3 }
+    ];
+  },
+  blog: () => {
+    const t = TERM_STRINGS[lang];
+    return [
+      { type: 'info', text: t.blog_title },
+      { type: 'muted', text: '  [15 MAR 2026] Recursive CTE ile Hiyerarşik SQL' },
+      { type: 'muted', text: '  [08 MAR 2026] SOAP\'da 3 Basit Tuzak' },
+      { type: 'muted', text: '  [22 ŞUB 2026] Türkçe Locale ve Batch Scripts' }
+    ];
+  },
+  contact: () => {
+    const t = TERM_STRINGS[lang];
+    return [
+      { type: 'info', text: t.contact_title },
+      { type: 'muted', text: '  email    → akiifcaann@gmail.com' },
+      { type: 'muted', text: '  linkedin → /in/akif-can-hisar-71801919b' },
+      { type: 'muted', text: '  github   → @AkifcanHisar' },
+      { type: 'muted', text: '  location → İstanbul, TR' }
+    ];
+  },
+  social: () => [
+    { type: 'muted', text: '  github.com/AkifcanHisar' },
+    { type: 'muted', text: '  linkedin.com/in/akif-can-hisar-71801919b' }
+  ],
+  date: () => [{ type: 'info', text: new Date().toString() }],
+  clear: () => 'CLEAR',
+  matrix: () => {
+    triggerMatrix();
+    return [{ type: 'pink', text: 'Wake up, Neo...' }];
+  }
+};
+
+function addLine(cls, text) {
+  const line = document.createElement('div');
+  line.className = 'term-line ' + (cls || '');
+  line.innerHTML = text;
+  termBody.appendChild(line);
+  termBody.scrollTop = termBody.scrollHeight;
+}
+
+function makePrompt() {
+  const wrap = document.createElement('div');
+  wrap.className = 'term-prompt';
+  wrap.innerHTML = '<span class="term-prefix">visitor@ach.sys:~$</span>';
+  const input = document.createElement('input');
+  input.className = 'term-input';
+  input.type = 'text';
+  input.spellcheck = false;
+  input.autocomplete = 'off';
+  wrap.appendChild(input);
+  termBody.appendChild(wrap);
+  termBody.scrollTop = termBody.scrollHeight;
+  input.focus();
+
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      const raw = input.value.trim();
+      const cmd = raw.toLowerCase();
+      const parts = cmd.split(/\s+/);
+      const base = parts[0];
+      const arg = parts[1];
+      const prefix = wrap.querySelector('.term-prefix').outerHTML;
+      wrap.remove();
+      addLine('cmd', prefix + ' ' + raw);
+
+      if (cmd === '') { /* skip */ }
+      else if (cmd === 'clear') {
+        termBody.innerHTML = '';
+      } else if (base === 'lang') {
+        if (arg === 'tr' || arg === 'en') {
+          lang = arg;
+          try { localStorage.setItem('ach_lang', lang); } catch(e) {}
+          applyLang();
+          addLine('info', TERM_STRINGS[lang].lang_set(lang));
+        } else {
+          addLine('warn', TERM_STRINGS[lang].lang_err);
+        }
+      } else if (commands[cmd]) {
+        const out = commands[cmd]();
+        if (out === 'CLEAR') termBody.innerHTML = '';
+        else out.forEach(l => addLine(l.type, l.text));
+      } else {
+        addLine('warn', TERM_STRINGS[lang].not_found(cmd));
+      }
+      makePrompt();
+    }
+  });
+}
+
+makePrompt();
+
+termBody.parentElement.addEventListener('click', () => {
+  const inp = termBody.querySelector('.term-input');
+  if (inp) inp.focus();
+});
+
+/* T keyboard shortcut */
+document.addEventListener('keydown', e => {
+  if (e.key === 't' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
+    document.getElementById('terminal').scrollIntoView({ behavior: 'smooth' });
+    setTimeout(() => {
+      const inp = termBody.querySelector('.term-input');
+      if (inp) inp.focus();
+    }, 800);
+  }
+});
+
+/* ============ MATRIX EFFECT ============ */
+function triggerMatrix() {
+  const mc = document.createElement('canvas');
+  mc.style.cssText = 'position:fixed;inset:0;z-index:9998;pointer-events:none;';
+  document.body.appendChild(mc);
+  mc.width = window.innerWidth;
+  mc.height = window.innerHeight;
+  const mctx = mc.getContext('2d');
+  const chars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789';
+  const fontSize = 14;
+  const cols = Math.floor(mc.width / fontSize);
+  const drops = Array(cols).fill(1);
+  let frames = 0;
+  const maxFrames = 180;
+
+  (function draw() {
+    mctx.fillStyle = 'rgba(3,7,18,0.08)';
+    mctx.fillRect(0, 0, mc.width, mc.height);
+    mctx.fillStyle = '#00f0ff';
+    mctx.font = fontSize + 'px JetBrains Mono, monospace';
+    for (let i = 0; i < drops.length; i++) {
+      const ch = chars[Math.floor(Math.random() * chars.length)];
+      mctx.fillText(ch, i * fontSize, drops[i] * fontSize);
+      if (drops[i] * fontSize > mc.height && Math.random() > 0.975) drops[i] = 0;
+      drops[i]++;
+    }
+    frames++;
+    if (frames < maxFrames) requestAnimationFrame(draw);
+    else {
+      mc.style.transition = 'opacity 0.6s';
+      mc.style.opacity = '0';
+      setTimeout(() => mc.remove(), 700);
+    }
+  })();
+}
+</script>
+
+</body>
+</html>
